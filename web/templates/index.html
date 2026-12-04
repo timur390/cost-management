@@ -1,5 +1,11 @@
 {{define "page_content"}}
 
+<div style="text-align: right; margin-bottom: 10px;">
+    <form action="/logout" method="POST" style="display:inline;">
+        <button type="submit">Выйти из аккаунта</button>
+    </form>
+</div>
+
 <h3>Внести новую операцию</h3>
 <form action="/" method="POST">
     <label>Сумма:</label> <input type="number" step="0.01" name="sum" required><br>
