@@ -76,6 +76,15 @@ func (r *CostRepository) GetAllCategories() ([]models.Category, error) {
 	return categories, nil
 }
 
+func (r *CostRepository) CategoryExists(categoryID int) (bool, error) {
+	var count int
+	err := r.db.QueryRow("SELECT COUNT(*) FROM categories WHERE id = ?", categoryID).Scan(&count)
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
 func (r *CostRepository) GetAll(userID int, categoryID string, dateFrom string, dateTo string) ([]models.Cost, error) {
 	query := `
 		SELECT c.id, c.user_id, c.sum, c.title, c.date, c.category_id, cat.name
@@ -127,8 +136,18 @@ func (r *CostRepository) Create(userID int, sum float64, title string, date stri
 }
 
 func (r *CostRepository) Delete(id int, userID int) error {
-	_, err := r.db.Exec("DELETE FROM costs WHERE id = ? AND user_id = ?", id, userID)
-	return err
+	res, err := r.db.Exec("DELETE FROM costs WHERE id = ? AND user_id = ?", id, userID)
+	if err != nil {
+		return err
+	}
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rows == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
 }
 
 func (r *CostRepository) GetStatsByCategory(userID int, dateFrom string, dateTo string) ([]models.CategoryStat, error) {
