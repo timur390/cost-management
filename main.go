@@ -70,7 +70,10 @@ func main() {
 	http.HandleFunc("/logout", h.Logout)
 	http.HandleFunc("/", h.AuthMiddleware(h.Home))
 	http.HandleFunc("/cancel", h.AuthMiddleware(h.Cancel))
+	http.HandleFunc("/stats", h.AuthMiddleware(h.StatsPage))
+	http.HandleFunc("/api/stats/by-category", h.AuthMiddleware(h.StatsByCategoryAPI))
+	http.HandleFunc("/api/stats/by-month", h.AuthMiddleware(h.StatsByMonthAPI))
 
-	fmt.Println("Сервер пятого этапа запущен на http://localhost:8080")
+	fmt.Println("Сервер шестого этапа запущен на http://localhost:8080")
 	_ = http.ListenAndServe(":8080", nil)
 }

@@ -6,6 +6,7 @@ import (
 	"cost-management/internal/repository"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"html/template"
 	"net/http"
 	"strconv"
@@ -198,4 +199,45 @@ func (h *CostHandler) Cancel(w http.ResponseWriter, r *http.Request) {
 		_ = h.Repo.Delete(id, userID)
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (h *CostHandler) StatsPage(w http.ResponseWriter, r *http.Request) {
+	_ = h.Tpl.ExecuteTemplate(w, "stats.html", nil)
+}
+
+func (h *CostHandler) StatsByCategoryAPI(w http.ResponseWriter, r *http.Request) {
+	userID := r.Context().Value(userIDKey).(int)
+	dateFrom := r.URL.Query().Get("from")
+	dateTo := r.URL.Query().Get("to")
+
+	stats, err := h.Repo.GetStatsByCategory(userID, dateFrom, dateTo)
+	if err != nil {
+		http.Error(w, "Ошибка расчёта статистики", http.StatusInternalServerError)
+		return
+	}
+
+	if stats == nil {
+		stats = []models.CategoryStat{}
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(stats)
+}
+
+func (h *CostHandler) StatsByMonthAPI(w http.ResponseWriter, r *http.Request) {
+	userID := r.Context().Value(userIDKey).(int)
+	year := r.URL.Query().Get("year")
+
+	stats, err := h.Repo.GetStatsByMonth(userID, year)
+	if err != nil {
+		http.Error(w, "Ошибка расчёта статистики", http.StatusInternalServerError)
+		return
+	}
+
+	if stats == nil {
+		stats = []models.MonthStat{}
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(stats)
 }
