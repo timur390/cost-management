@@ -3,9 +3,37 @@
 <h3>Внести новую операцию</h3>
 <form action="/" method="POST">
     <label>Сумма:</label> <input type="number" step="0.01" name="sum" required><br>
+    <label>Категория:</label>
+    <select name="category_id" required>
+        {{range .Categories}}
+            <option value="{{.ID}}">{{.Name}}</option>
+        {{end}}
+    </select><br>
     <label>Покупка:</label> <input type="text" name="title" required><br>
     <label>Дата:</label> <input type="date" name="date" required><br>
     <button type="submit" class="submit-btn">Добавить</button>
+</form>
+
+<h3>Фильтр операций</h3>
+<form action="/" method="GET" class="filter-form">
+    <label>Категория:</label>
+    <select name="category">
+        <option value="">Все категории</option>
+        {{range .Categories}}
+            <option value="{{.ID}}" {{if eq (printf "%d" .ID) $.SelectedCategory}}selected{{end}}>
+                {{.Name}}
+            </option>
+        {{end}}
+    </select>
+
+    <label>От:</label>
+    <input type="date" name="from" value="{{.DateFrom}}">
+
+    <label>До:</label>
+    <input type="date" name="to" value="{{.DateTo}}">
+
+    <button type="submit" class="submit-btn">Найти</button>
+    <a href="/">Сбросить</a>
 </form>
 
 <h3>Архив записей</h3>
@@ -13,15 +41,17 @@
     <thead>
         <tr>
             <th>Сумма</th>
+            <th>Категория</th>
             <th>Описание</th>
             <th>Дата</th>
             <th>Опции</th>
         </tr>
     </thead>
     <tbody>
-        {{range .}}
+        {{range .Costs}}
         <tr>
             <td>{{.Sum}} руб.</td>
+            <td>{{.CategoryName}}</td>
             <td>{{.Title}}</td>
             <td>{{.Date}}</td>
             <td>
@@ -33,7 +63,7 @@
         </tr>
         {{else}}
         <tr>
-            <td colspan="4" style="text-align: center; color: #aaa;">Трат пока нет.</td>
+            <td colspan="5" style="text-align: center; color: #aaa;">Трат пока нет.</td>
         </tr>
         {{end}}
     </tbody>
